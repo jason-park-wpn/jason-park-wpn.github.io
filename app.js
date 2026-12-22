@@ -369,7 +369,7 @@ function render(){
  else if(path==='read'&&topics[Number(key)])setup(Number(key));
  else if(path==='result')results(current?.when===Number(key)?current:readHistory().find(r=>r.when===Number(key)));
  else home();
- document.title=($('h1')?.textContent||'리딩')+' | 달빛 타로';
+ document.title=($('h1')?.textContent||'리딩')+' | '+$('.brand').textContent;
  window.scrollTo(0,0);view.focus({preventScroll:true});
 }
 view.addEventListener('click',e=>{
