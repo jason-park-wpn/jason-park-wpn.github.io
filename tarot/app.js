@@ -89,7 +89,6 @@ function setup(i){
  <label>나의 질문 <small>선택</small>
  <input name="question" autocomplete="off" maxlength="90" placeholder="${['오늘 나에게 필요한 조언은?','이 일을 계속하면 어떤 변화가 생길까?','우리 두 사람은 어떤 점이 잘 맞을까?','두 가지 중 어떤 선택이 내게 어울릴까?','앞으로 우리의 관계는 어떻게 달라질까?'][i]}"></label>
  ${i===3?'<div class="choices"><label>선택 A<input name="a" maxlength="24" placeholder="첫 번째 선택지"></label><label>선택 B<input name="b" maxlength="24" placeholder="두 번째 선택지"></label></div>':''}
- ${TarotLog.consentHTML()}
  <button class="gold" type="submit">${icon('shuffle')}카드 섞기</button>
  <p class="hint">평소 잘 쓰지 않는 손으로 눌러보세요.</p>
  </form><a class="plain" href="#home">처음으로</a></section>`;
@@ -97,7 +96,6 @@ function setup(i){
   e.preventDefault();
   const form=new FormData(e.target);
   const read={i,nickname:form.get('nickname').trim(),question:form.get('question').trim(),a:form.get('a')?.trim(),b:form.get('b')?.trim(),cards:[]};
-  if(form.has('allowLog'))TarotLog.allow(read);
   deal(read);
  };
 }
@@ -106,10 +104,9 @@ function deal(read){
  drawEvents?.abort();
  drawEvents=new AbortController();
  const t=topics[read.i], order=randomOrder(), n=t.roles.length;
- const narrow=matchMedia('(max-width: 759px)');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const chosen=new Set();
- let size=narrow.matches?6:13, group=0;
+ let columns=10;
  view.innerHTML=`<section class="page draw">
   <div class="overline">${t.name}</div><h1 aria-live="polite">카드를 섞고 있어요</h1>
   <p class="lead">마음속 질문에 집중해 보세요.</p>
@@ -117,11 +114,6 @@ function deal(read){
   <div class="mixing">${pile}</div>
   <div class="table" hidden>
    <div class="ribbon" role="group" aria-label="펼친 카드"></div>
-   <div class="pages">
-    <button class="previous" aria-label="이전 묶음">이전</button>
-    <span aria-live="polite"></span>
-    <button class="next" aria-label="다음 묶음">다음</button>
-   </div>
    <button class="plain" id="again">${icon('shuffle')}다시 섞기</button>
   </div>
   <button class="gold" hidden>${spark}카드 공개하기${spark}</button>
@@ -132,39 +124,33 @@ function deal(read){
  function prompt(){
   const k=chosen.size, finished=k===n;
   $('h1').textContent=finished?'모두 뽑았어요':(n===1?'카드 한 장을 골라주세요':['첫','두','세','네','다섯'][k]+' 번째 카드를 골라주세요');
-  $('.lead').textContent=finished?'이제 카드의 앞면을 확인해 보세요.':
-    '카드를 '+(narrow.matches?'옆으로 밀면':'옆으로 드래그하면')+' '+size+'장씩 넘길 수 있어요.';
+  $('.lead').textContent=finished?'이제 카드의 앞면을 확인해 보세요.':'78장 중 마음이 가는 카드를 눌러주세요.';
+  $('.draw').classList.toggle('complete',finished);
   if(!finished)slots[k].classList.add('active');
   table.hidden=finished;
-  again.hidden=k>0;
+  again.style.visibility=k?'hidden':'visible';
   go.hidden=!finished;
   if(finished)go.focus({preventScroll:true});
  }
- function showGroup(step=0){
-  const count=order.length/size;
-  group=(group+step+count)%count;
-  const start=group*size;
-  $('.pages span').textContent=(group+1)+' / '+count+' 묶음';
-  ribbon.innerHTML=order.slice(start,start+size).map((_,j)=>{
-   const index=start+j;
-   const x=2*j/(size-1)-1;
-   const used=chosen.has(index);
-   return `<button class="choice" data-position="${index}"
-    aria-label="${index+1}번째 카드${used?', 선택 완료':''}" ${used?'disabled':''}
-    style="--x:${(x+1)/2};--tilt:${x*9}deg;--drop:${x*x}">
-    ${used?'':back}</button>`;
-  }).join('');
-  if(reduced.matches)return;
-  if(step){
-   ribbon.animate([{transform:'translateX('+step*24+'%)',opacity:.15},{transform:'none',opacity:1}],
-     {duration:280,easing:'ease-out'});
-  }else{
-   for(const b of ribbon.children){
-    b.animate([{left:'50%',transform:'translateX(-50%)'} ,{}],
-     {duration:480,easing:'cubic-bezier(.18,.75,.35,1)'});
-   }
+ function fitCards(){
+  const w=table.clientWidth,h=ribbon.getBoundingClientRect().height;
+  if(!w||!h)return;
+  // Pick rows and columns that give the largest portrait cards without clipping.
+  const gap=w<480?3:5;
+  let best=0;
+  for(let c=6;c<=26;c++){
+   const rows=Math.ceil(order.length/c);
+   const width=Math.min((w+gap)/c-gap,((h+gap)/rows-gap)*2/3,104);
+   if(width>best){best=width;columns=c}
   }
+  ribbon.style.setProperty('--gap',gap+'px');
+  ribbon.style.setProperty('--cw',Math.max(1,Math.floor((best-.06)*10)/10)+'px');
+  ribbon.style.maxWidth=Math.ceil(columns*(best+gap)-gap+1)+'px';
  }
+ const observer=new ResizeObserver(fitCards);
+ observer.observe(table);
+ observer.observe(ribbon);
+ drawEvents.signal.addEventListener('abort',()=>observer.disconnect(),{once:true});
  function pick(button){
   const index=Number(button.dataset.position);
   if(chosen.has(index)||chosen.size>=n)return;
@@ -174,7 +160,7 @@ function deal(read){
   chosen.add(index);
   read.cards.push(order[index]);
   button.disabled=true;
-  button.replaceChildren();
+  button.textContent=String(chosen.size);
   button.setAttribute('aria-label',(index+1)+'번째 카드, 선택 완료');
   slot.className='filled';
   slot.innerHTML=back;
@@ -193,61 +179,17 @@ function deal(read){
    (remaining.find(b=>Number(b.dataset.position)>index)||remaining[0])?.focus({preventScroll:true});
   }
  }
- // Keep the shuffled order stable across page changes and screen rotation.
- narrow.addEventListener('change',()=>{
-  if(table.hidden)return;
-  const first=group*size;
-  size=narrow.matches?6:13;
-  group=Math.floor(first/size);
-  prompt();showGroup();
- },{signal:drawEvents.signal});
- $('.previous').onclick=()=>showGroup(-1);
- $('.next').onclick=()=>showGroup(1);
- let drag=null, suppress=false, wheelUntil=0;
- ribbon.onpointerdown=e=>{
-  if(!e.isPrimary||e.button!==0)return;
-  suppress=false;
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY};
- };
- ribbon.onpointermove=e=>{
-  if(drag?.id!==e.pointerId)return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  if(!suppress&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){
-   suppress=true;
-   ribbon.setPointerCapture(e.pointerId);
-   ribbon.classList.add('dragging');
-  }
-  if(suppress)ribbon.style.transform='translateX('+Math.max(-100,Math.min(100,dx*.45))+'px)';
- };
- function release(e){
-  if(drag?.id!==e.pointerId)return;
-  const dx=e.clientX-drag.x;
-  drag=null;
-  ribbon.classList.remove('dragging');
-  ribbon.style.transform='';
-  if(suppress&&e.type==='pointerup'&&Math.abs(dx)>=32)showGroup(dx<0?1:-1);
- }
- ribbon.onpointerup=ribbon.onpointercancel=release;
- ribbon.onpointerleave=e=>{if(!suppress)release(e)};
  ribbon.onclick=e=>{
-  const b=e.target.closest('.choice');
-  if(b&&(!suppress||e.detail===0))pick(b);
+  const button=e.target.closest('.choice');
+  if(button)pick(button);
  };
- ribbon.addEventListener('wheel',e=>{
-  if(e.ctrlKey||drag)return;
-  const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
-  if(!d)return;
-  e.preventDefault();
-  const now=performance.now();
-  if(now>=wheelUntil)showGroup(Math.sign(d));
-  wheelUntil=now+240;
- },{passive:false});
  ribbon.onkeydown=e=>{
-  if(!['ArrowLeft','ArrowRight','PageUp','PageDown'].includes(e.key))return;
+  const stride={ArrowRight:1,ArrowLeft:-1,ArrowUp:-columns,ArrowDown:columns}[e.key];
+  if(!stride)return;
   e.preventDefault();
-  const step=['ArrowRight','PageDown'].includes(e.key)?1:-1;
-  showGroup(step);
-  $('button:enabled',ribbon)?.focus({preventScroll:true});
+  let i=Number(e.target.dataset.position)+stride;
+  while(ribbon.children[i]?.disabled)i+=stride;
+  ribbon.children[i]?.focus({preventScroll:true});
  };
  go.onclick=()=>{
   if(chosen.size!==n||go.disabled)return;
@@ -259,9 +201,9 @@ function deal(read){
  again.onclick=()=>deal(read);
  stageTimer=setTimeout(()=>{
   $('.mixing').remove();
-  size=narrow.matches?6:13;
+  ribbon.innerHTML=order.map((_,i)=>'<button class="choice" data-position="'+i+'" aria-label="'+(i+1)+'번째 카드">'+back+'</button>').join('');
   prompt();
-  showGroup();
+  fitCards();
  },reduced.matches?0:1200);
 }
 function detail(id){
@@ -290,14 +232,16 @@ function results(read){
  if(!read){location.replace('#history');return}
  const {i,cards,when,question}=read,t=topics[i];
  const reading=i?interpret(read):null;
+ const daily=i===0?dailyText(read,deck[cards[0].id].texts[cards[0].rev]):'';
  const isSaved=()=>readHistory().some(h=>h.when===when);
  const role=j=>{
   const label=i===3 && j>0 ? read[j%2?'a':'b'] : '';
+  if(t.roles[j]==='나'&&read.nickname)return escapeHTML(readerName(read));
   return t.roles[j]+(label?' · '+escapeHTML(label):'');
  };
  view.innerHTML=`<section class="page results">
  <div class="overline">${dateText(when,true)}</div>
- ${read.nickname?'<p class="reader">'+escapeHTML(read.nickname)+'님의 리딩</p>':''}
+ ${read.nickname?'<p class="reader">'+escapeHTML(readerName(read))+'의 리딩</p>':''}
  ${heading(t.name,escapeHTML(question))}
  <div class="spread ${t.type}">${cards.map(({id,rev},j)=>`<button data-index="${j}">${cardImage(id,rev,i===0)}<span>${t.roles[j]}</span></button>`).join('')}</div>
  ${i?'<p class="hint">카드를 누르면 해당 풀이로 이동해요.</p>':''}
@@ -310,16 +254,13 @@ function results(read){
    <div class="summary">${i?'<button data-card="'+id+'">'+cardImage(id,rev)+'</button>':''}
    <div><h2>${c.name} <span>${rev?'역방향':'정방향'}</span></h2>
    <div class="keys">${c.keys[rev]}</div></div></div>
-   <p>${escapeHTML(part?.body||c.texts[rev])}</p>
+   <p>${escapeHTML(part?.body||daily||c.texts[rev])}</p>
    ${part?'<aside>'+escapeHTML(part.advice)+'</aside>':''}
    <button class="more" data-card="${id}">${part?'카드 기본 의미 보기':'카드 자세히 보기'}</button></article>`;
  }).join('')}</div>
  <button class="gold" id="save">${icon('save')}${isSaved()?'저장한 기록 보기':'리딩 저장하기'}</button>
  <p class="hint">직접 저장한 리딩은 이 브라우저에 삭제할 때까지 남아요.</p>
  <a href="#read/${i}" class="plain">다시 뽑기</a><a class="plain" href="#home">처음으로</a></section>`;
- TarotLog.onResult(read,t,deck,reading).catch(()=>{
-  if($('.results') && location.hash==='#result/'+when)notify('서버 기록을 확인하지 못했어요. 풀이는 그대로 볼 수 있어요.');
- });
  $('.spread').onclick=e=>{
   const button=e.target.closest('button');if(!button)return;
   const article=view.querySelectorAll('article')[button.dataset.index];

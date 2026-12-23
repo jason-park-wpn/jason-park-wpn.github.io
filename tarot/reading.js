@@ -233,7 +233,18 @@ const relationship = {
  회복:['둘 사이가 어긋난 뒤 어떻게 다시 다가가는지가 궁합의 강점이 될 수 있어요. 한 사람이 먼저 화해를 청하더라도 두 사람이 함께 고쳐 나갈 부분을 찾아야 해요.','상했던 마음을 누그러뜨린 행동이 하나쯤 떠오를 수 있어요. 그때 어떤 말과 변화가 다시 믿어 볼 용기를 줬는지 생각해 보세요.','어색함이 줄고 평범한 안부부터 다시 편안해질 수 있어요. 작은 약속을 지키는 경험이 반복될 때 신뢰를 조금씩 넓혀도 좋아요.'],
  성취:['두 사람이 한 팀이라고 느낄 만한 목표가 있으면 서로의 장점이 빛나요. 목표를 이룬 뒤에도 함께 즐길 수 있는 평범한 시간을 남겨 두세요.','둘이 함께 기뻐했던 순간이 지금 기대하는 관계의 기준이 되었을 수 있어요. 그날에 특별했던 것이 결과였는지 서로의 반응이었는지 돌아보세요.','같이 바라던 일을 마친 뒤 다음 이야기가 자연스럽게 나오는지 살펴보세요. 서로의 수고를 알아주는 대화가 이어지면 다음 목표도 기쁘게 그릴 수 있어요.']
 };
+function readerName(read){
+ const name=(read.nickname||'').trim();
+ return name && !name.endsWith('님')?name+'님':name;
+}
+function dailyText(read,body){
+ const who=readerName(read);
+ return who ? who+', '+body : body;
+}
 function interpret(read){
+ const who=readerName(read);
+ const me=who?who+'은':'나는';
+ const toMe=who?who+'에게':'내게';
  const cards=read.cards.map(({id,rev})=>{
   const meaning=meanings[id*2+Number(rev)];
   const [bond,memory,next]=relationship[meaning.theme];
@@ -242,20 +253,20 @@ function interpret(read){
  const [a,b,c,d,e]=cards;
  const part=(body,advice)=>({body,advice});
  const together=a.need===b.need
-   ?'두 사람 모두 ‘'+a.need+'’에 마음이 기우는 모습이에요.'
-   :'나는 ‘'+a.need+'’, 상대는 ‘'+b.need+'’에 마음이 기울 수 있어요.';
+   ?(who?who+'과 상대 모두':'두 사람 모두')+' ‘'+a.need+'’에 마음이 기우는 모습이에요.'
+   :me+' ‘'+a.need+'’, 상대는 ‘'+b.need+'’에 마음이 기울 수 있어요.';
  const movement=(p,q)=>nextStep[p.style][q.style];
  if(read.i===1){
   return {
    title:'세 장으로 본 나의 미래',
    overview:[
-    '과거의 '+a.name+' 카드에서 현재의 '+b.name+' 카드로 이어지는 흐름을 보면, 지금 가장 중요한 기준은 ‘'+b.criterion+'’입니다. '+(a.style===b.style?'비슷한 양상이 이어지고 있으니 지난번에 효과가 있었던 대처를 떠올려 보세요.':movement(a,b)),
+    '과거의 '+a.name+' 카드에서 현재의 '+b.name+' 카드로 이어지는 흐름을 보면, 지금 '+(who?who+'에게 ':'')+'가장 중요한 기준은 ‘'+b.criterion+'’입니다. '+(a.style===b.style?'비슷한 양상이 이어지고 있으니 지난번에 효과가 있었던 대처를 떠올려 보세요.':movement(a,b)),
     '미래의 '+c.name+' 카드를 함께 보면 '+c.event+' 모습이 그려져요. '+movement(b,c)
    ],
    parts:[
     part('과거의 '+a.name+' 카드는 '+a.event+' 장면을 비춰요. '+a.past,'그때의 경험에서 지금도 도움이 되는 판단 한 가지와 바꾸고 싶은 습관 한 가지를 찾아보세요.'),
     part('지금은 '+b.event+' 시기로 읽혀요. '+b.now,'지금 해볼 일\n'+b.test),
-    part('현재의 흐름이 이어지면 '+c.event+' 상황을 만날 수 있어요. '+c.sign,'이 방향이 내게 맞는지 판단할 때는 ‘'+c.criterion+'’에 주목해 보세요.')
+    part('현재의 흐름이 이어지면 '+c.event+' 상황을 만날 수 있어요. '+c.sign,'이 방향이 '+toMe+' 맞는지 판단할 때는 ‘'+c.criterion+'’에 주목해 보세요.')
    ]
   };
  }
@@ -264,7 +275,7 @@ function interpret(read){
    title:'두 사람의 궁합',
    overview:[together+' '+pairReading(a,b),'두 사람 사이에 놓인 '+c.name+' 카드는 '+c.scene+' 장면을 보여 줘요. '+c.love],
    parts:[
-    part('나는 '+a.trait+' 편으로 읽혀요. '+a.traitNote,'내 마음을 전하는 말\n“'+a.line+'”'),
+    part(me+' '+a.trait+' 편으로 읽혀요. '+a.traitNote,(who?who+'이 마음을 전하는 말':'내 마음을 전하는 말')+'\n“'+a.line+'”'),
     part('상대는 '+b.trait+' 편일 수 있어요. '+(a.theme===b.theme?b.next:b.traitNote),'상대와 나눠 볼 질문\n'+b.ask),
     part('둘이 함께 있을 때는 '+c.trait+' 모습이 두드러질 수 있어요. '+c.bond,'함께 생각해 볼 질문\n'+c.ask)
    ]
@@ -288,7 +299,7 @@ function interpret(read){
   }
   return {
    title:'두 선택을 비교하면',
-   overview:['두 길을 비교할 때 먼저 따져볼 기준은 ‘'+a.criterion+'’입니다. '+a.trade],
+   overview:['두 길을 비교할 때 '+(who?who+'이 ':'')+'먼저 따져볼 기준은 ‘'+a.criterion+'’입니다. '+a.trade],
    paths:[path(labels[0],b,d),path(labels[1],c,e)], compare,
    parts:[part('현재 상황에는 '+a.event+' 흐름이 보여요. '+(a.theme===b.theme||a.theme===c.theme?a.past:a.now),'우선순위를 정할 질문\n두 선택 중 어느 쪽이 ‘'+a.criterion+'’에 더 가까운가요?'),
     option(b,labels[0]),option(c,labels[1],b),outcome(d,labels[0],b),outcome(e,labels[1],c)]
@@ -306,11 +317,11 @@ function interpret(read){
    title:'두 사람의 연애 흐름',
    overview:['한때는 '+c.scene+' 모습이 있었다면, 지금은 '+d.scene+' 시기로 읽혀요. 앞으로는 '+e.scene+' 장면을 만날 수 있어요.',together+' '+turning[e.style]],
    parts:[
-    part('지금 내 쪽에서는 '+a.trait+' 경향이 보여요. '+a.traitNote,a.theme===d.theme?'나를 돌아볼 질문\n'+a.ask:'내가 먼저 꺼낼 수 있는 말\n“'+a.line+'”'),
+    part((who?'지금 '+who+'에게서는 ':'지금 내 쪽에서는 ')+a.trait+' 경향이 보여요. '+a.traitNote,a.theme===d.theme?'나를 돌아볼 질문\n'+a.ask:'내가 먼저 꺼낼 수 있는 말\n“'+a.line+'”'),
     part('상대 쪽에서는 '+b.trait+' 신호가 있는지 살펴보세요. '+b.bond,'상대의 마음을 확인할 때\n'+b.ask),
     part('과거에는 '+c.scene+' 경험이 두 사람에게 남았을 수 있어요. '+c.memory,'기억을 맞춰 볼 질문\n“그때 네게 가장 오래 남은 순간은 언제였어?”'),
     part('지금은 '+d.scene+' 흐름에 주목하세요. '+d.love,'지금 나눠 볼 대화\n“'+d.line+'”'),
-    part('앞으로 '+e.scene+' 변화가 생길 수 있어요. '+e.next,'다음 만남에서 살펴볼 점\n'+e.ask)
+    part('앞으로 '+e.scene+' 변화가 생길 수 있어요. '+e.next,(who?who+'이 다음 만남에서 살펴볼 점':'다음 만남에서 살펴볼 점')+'\n'+e.ask)
    ]
   };
  }
