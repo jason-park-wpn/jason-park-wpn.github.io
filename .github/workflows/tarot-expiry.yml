@@ -1,0 +1,21 @@
+name: Remove expired tarot logs
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tarot-expiry
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Delete records older than seven days
+        run: |
+          node -e "require('./tarot/tarot-log.js').cleanup(500).then(n => console.log('Expired records removed', n)).catch(() => { console.error('Cleanup failed'); process.exitCode = 1 })"
