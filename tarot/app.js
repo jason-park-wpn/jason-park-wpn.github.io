@@ -89,7 +89,6 @@ function setup(i){
  <label>나의 질문 <small>선택</small>
  <input name="question" autocomplete="off" maxlength="90" placeholder="${['오늘 나에게 필요한 조언은?','이 일을 계속하면 어떤 변화가 생길까?','우리 두 사람은 어떤 점이 잘 맞을까?','두 가지 중 어떤 선택이 내게 어울릴까?','앞으로 우리의 관계는 어떻게 달라질까?'][i]}"></label>
  ${i===3?'<div class="choices"><label>선택 A<input name="a" maxlength="24" placeholder="첫 번째 선택지"></label><label>선택 B<input name="b" maxlength="24" placeholder="두 번째 선택지"></label></div>':''}
- ${TarotLog.enabled?`<p class="safetyNote">민감한 정보나 다른 사람의 실명은 적지 마세요.</p>`:''}
  <button class="gold" type="submit">${icon('shuffle')}카드 섞기</button>
  <p class="hint">평소 잘 쓰지 않는 손으로 눌러보세요.</p>
  </form><a class="plain" href="#home">처음으로</a></section>`;
