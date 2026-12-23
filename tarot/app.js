@@ -84,16 +84,20 @@ function setup(i){
  ${heading(t.name,'한 가지 질문을 구체적으로 떠올려 보세요.')}
  <form>
  ${pile}
+ <label>이름 <small>선택</small>
+ <input name="nickname" autocomplete="off" maxlength="24" placeholder="이름이나 별명을 적어 주세요" enterkeyhint="next"></label>
  <label>나의 질문 <small>선택</small>
  <input name="question" autocomplete="off" maxlength="90" placeholder="${['오늘 나에게 필요한 조언은?','이 일을 계속하면 어떤 변화가 생길까?','우리 두 사람은 어떤 점이 잘 맞을까?','두 가지 중 어떤 선택이 내게 어울릴까?','앞으로 우리의 관계는 어떻게 달라질까?'][i]}"></label>
  ${i===3?'<div class="choices"><label>선택 A<input name="a" maxlength="24" placeholder="첫 번째 선택지"></label><label>선택 B<input name="b" maxlength="24" placeholder="두 번째 선택지"></label></div>':''}
+ ${TarotLog.consentHTML()}
  <button class="gold" type="submit">${icon('shuffle')}카드 섞기</button>
  <p class="hint">평소 잘 쓰지 않는 손으로 눌러보세요.</p>
  </form><a class="plain" href="#home">처음으로</a></section>`;
  $('form').onsubmit=e=>{
   e.preventDefault();
   const form=new FormData(e.target);
-  const read={i,question:form.get('question').trim(),a:form.get('a')?.trim(),b:form.get('b')?.trim(),cards:[]};
+  const read={i,nickname:form.get('nickname').trim(),question:form.get('question').trim(),a:form.get('a')?.trim(),b:form.get('b')?.trim(),cards:[]};
+  if(form.has('allowLog'))TarotLog.allow(read);
   deal(read);
  };
 }
@@ -246,7 +250,8 @@ function deal(read){
   $('button:enabled',ribbon)?.focus({preventScroll:true});
  };
  go.onclick=()=>{
-  if(chosen.size!==n)return;
+  if(chosen.size!==n||go.disabled)return;
+  go.disabled=true;
   read.when=Date.now();
   current=read;
   location.hash='result/'+read.when;
@@ -291,7 +296,9 @@ function results(read){
   return t.roles[j]+(label?' · '+escapeHTML(label):'');
  };
  view.innerHTML=`<section class="page results">
- <div class="overline">${dateText(when,true)}</div>${heading(t.name,escapeHTML(question))}
+ <div class="overline">${dateText(when,true)}</div>
+ ${read.nickname?'<p class="reader">'+escapeHTML(read.nickname)+'님의 리딩</p>':''}
+ ${heading(t.name,escapeHTML(question))}
  <div class="spread ${t.type}">${cards.map(({id,rev},j)=>`<button data-index="${j}">${cardImage(id,rev,i===0)}<span>${t.roles[j]}</span></button>`).join('')}</div>
  ${i?'<p class="hint">카드를 누르면 해당 풀이로 이동해요.</p>':''}
  ${overviewHTML(reading)}
@@ -308,8 +315,11 @@ function results(read){
    <button class="more" data-card="${id}">${part?'카드 기본 의미 보기':'카드 자세히 보기'}</button></article>`;
  }).join('')}</div>
  <button class="gold" id="save">${icon('save')}${isSaved()?'저장한 기록 보기':'리딩 저장하기'}</button>
- <p class="hint">저장하면 질문과 풀이가 이 브라우저에 남아요.</p>
+ <p class="hint">직접 저장한 리딩은 이 브라우저에 삭제할 때까지 남아요.</p>
  <a href="#read/${i}" class="plain">다시 뽑기</a><a class="plain" href="#home">처음으로</a></section>`;
+ TarotLog.onResult(read,t,deck,reading).catch(()=>{
+  if($('.results') && location.hash==='#result/'+when)notify('서버 기록을 확인하지 못했어요. 풀이는 그대로 볼 수 있어요.');
+ });
  $('.spread').onclick=e=>{
   const button=e.target.closest('button');if(!button)return;
   const article=view.querySelectorAll('article')[button.dataset.index];

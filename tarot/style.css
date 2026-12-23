@@ -85,6 +85,14 @@ input::placeholder{color:#9caac4}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .choices label{width:100%;margin:0 0 18px}
 form .gold{margin-top:26px;width:100%}
+.reader{color:var(--gold);margin:0 auto 6px;overflow-wrap:anywhere}
+.log-consent{display:flex;align-items:center;gap:9px;margin:0;cursor:pointer;min-height:44px;font-size:.91rem}
+.log-consent input{appearance:auto;width:20px;height:20px;padding:0;flex:none;margin:0;accent-color:var(--gold)}
+.privacy{font-size:.82rem;text-align:left;color:var(--muted);line-height:1.6}
+.privacy details{margin-top:4px}
+.privacy summary{cursor:pointer;color:#ecd8b6;padding:5px 0}
+.privacy details p{margin-bottom:6px}
+.privacy + .gold{margin-top:16px}
 .plain,.more,.entry button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:6px 16px;font-size:.94rem;color:#e8cf9f;margin-top:12px}
 .hint{margin-top:15px}
 .pile{position:relative;width:clamp(106px,17vh,155px);aspect-ratio:2/3;margin:30px auto 38px}
@@ -256,6 +264,12 @@ dialog .face{width:min(74%,29vh);margin:0 auto 18px}
  .draw h1{font-size:1.65rem}
  .slots span,.spread span{font-size:.82rem}
  .pile{width:clamp(102px,15vh,135px)}
+ .setup.page{padding-top:20px}
+ .setup .pile{width:clamp(65px,10vh,92px);margin:19px auto 22px}
+ .setup label:not(.log-consent){margin:12px auto}
+ .setup .choices label{margin:0 0 10px;width:100%}
+ .setup input:not([type=checkbox]){min-width:0;padding:11px 12px;margin-top:4px}
+ .setup .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
  .collection{grid-template-columns:repeat(3,1fr);gap:18px 12px}
  .collection span{font-size:.85rem}
  .filters{gap:6px;margin:22px auto}
