@@ -207,7 +207,7 @@ dialog .face{width:min(74%,29vh);margin:0 auto 18px}
  .scenery:before,.scenery:after{width:34%;bottom:5%}
 }
 @media(max-width:740px){
- :root{--card:min(29.8vw,164px)}
+ :root{--card:min(33vw,185px)}
  .bar{height:64px;width:91%}
  .brand{font-size:1.24rem;gap:6px}
  .brand img{width:35px;height:35px}
@@ -246,12 +246,12 @@ dialog .face{width:min(74%,29vh);margin:0 auto 18px}
  .slots span,.spread span{font-size:.82rem}
  .pile{width:clamp(102px,15vh,135px)}
  .setup.page{padding-top:20px}
- .setup .pile{width:clamp(65px,10vh,92px);margin:19px auto 22px}
+ .setup .pile{width:clamp(76px,12vh,115px);margin:19px auto 22px}
  .setup label{margin:12px auto}
  .setup .choices label{margin:0 0 10px;width:100%}
  .setup input{min-width:0;padding:11px 12px;margin-top:4px}
  .setup .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
- .collection{grid-template-columns:repeat(3,1fr);gap:18px 12px}
+ .collection{grid-template-columns:repeat(auto-fill,minmax(min(42%,150px),1fr));gap:20px 14px}
  .collection span{font-size:.85rem}
  .filters{gap:6px;margin:22px auto}
  .filters button{font-size:.875rem;padding:5px 9px}
@@ -263,11 +263,18 @@ dialog .face{width:min(74%,29vh);margin:0 auto 18px}
  article{padding:20px 18px 7px}
  .summary{gap:12px}
  .summary h2{font-size:1.22rem}
- .summary button{width:54px}
+ .summary button{width:clamp(66px,20vw,92px)}
  .summary span{font-size:.79rem}
  .keys{font-size:.89rem}
- .spread{gap:9px}
- .fork{gap:1.9%}
+ dialog .face{width:min(92%,37dvh,340px)}
+ .spread{gap:10px 2.5%;grid-template-columns:repeat(3,min(31.5%,160px))}
+ .solo{grid-template-columns:min(74%,300px)}
+ .fork{padding-bottom:0}
+ .fork button:nth-child(1){grid-area:1/2/3/3;align-self:center}
+ .fork button:nth-child(2){grid-area:1/1;margin:0}
+ .fork button:nth-child(3){grid-area:1/3;margin:0}
+ .fork button:nth-child(4){grid-area:2/1;margin:0}
+ .fork button:nth-child(5){grid-area:2/3;margin:0}
  .fork button:first-child span{letter-spacing:-.06em}
 }
 @media(max-width:420px){
@@ -297,15 +304,29 @@ dialog .face{width:min(74%,29vh);margin:0 auto 18px}
  .page.draw{height:calc(100dvh - 65px);padding-top:9px}
  .page.draw h1{font-size:1.24rem}
  .draw .lead{font-size:.8rem}
+ .draw.complete .slots{gap:1.6vw;width:100%;margin:20px auto 4px}
+ .draw.complete .slots span{width:min(18vw,13dvh,100px)}
+ .draw.complete .slots:has(:nth-child(3):last-child) span{width:min(29vw,18dvh,146px)}
+ .draw.complete .slots span:only-child{width:min(44vw,21dvh,184px)}
+}
+@media(max-width:740px) and (min-height:471px){
+ /* Keep the full deck in view and give the cards most of the available height. */
+ body:has(.draw:not(.complete)) .bar{height:48px}
+ .page.draw:not(.complete){height:calc(100dvh - 49px);padding-top:6px}
+ .draw:not(.complete) :is(.lead,.overline){display:none}
+ .draw:not(.complete) .slots{width:100%;margin:6px auto 9px;gap:4px}
+ .draw:not(.complete) .slots span{display:flex;align-items:center;justify-content:center;min-width:0;gap:3px;line-height:1.25}
+ .draw:not(.complete) .slots b{width:clamp(18px,2.7dvh,26px);flex:none;margin:0}
 }
 @media(max-height:700px){
  .draw:not(.complete) .lead,.draw:not(.complete) .overline{display:none}
  .draw:not(.complete) .slots{margin:6px 0}
  .draw:not(.complete) .slots span{display:flex;align-items:center;gap:3px;min-width:0}
  .draw:not(.complete) .slots b{width:18px;margin:0}
- .draw.complete .slots span{width:min(15vw,11vh)}
+ .draw.complete .slots{margin:12px auto 4px}
 }
 @media(max-height:470px){
+ .draw.complete .slots span:nth-child(n){width:min(14vw,13dvh)}
  .draw.complete .lead,.draw.complete .overline{display:none}
  .draw.complete .slots{margin:8px 0}
  body:has(.draw) header{display:none}

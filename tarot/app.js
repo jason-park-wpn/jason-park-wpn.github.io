@@ -138,7 +138,7 @@ function deal(read){
   const w=table.clientWidth,h=ribbon.getBoundingClientRect().height;
   if(!w||!h)return;
   // Pick rows and columns that give the largest portrait cards without clipping.
-  const gap=w<480?3:5;
+  const gap=matchMedia('(max-width:740px)').matches?2:5;
   let best=0;
   for(let c=6;c<=26;c++){
    const rows=Math.ceil(order.length/c);
