@@ -74,6 +74,17 @@ nav a+a:before{content:"";height:15px;width:1px;margin-right:18px;background:#ed
 .topic span{gap:5px;color:#e1c591;font-size:.875rem}
 .topic span svg{width:15px}
 footer{color:#97a6c4;font-size:.875rem;padding:40px 16px calc(38px + env(safe-area-inset-bottom))}
+.retention{margin:0 auto 26px;text-align:left;max-width:850px;border-top:1px solid #e7c48545;padding:24px 0 0;color:#b7c4da;font-size:.875rem;line-height:1.75}
+.retention h2{font-size:1.04rem;color:#f5d49b;margin-bottom:10px}
+.retention p+p{margin-top:8px}
+.retention strong,.retention a{color:#f4e3c5;font-weight:500}
+.retention a{text-decoration:underline;text-underline-offset:3px}
+.storageInfo,.safetyNote,.storageChoice p{font-size:.81rem;text-align:left;color:var(--muted)}
+.storageInfo summary{cursor:pointer;color:#f0d7a6;padding:5px 0}
+.storageInfo .retention{font-size:.82rem;margin:8px auto 14px;padding-top:12px}
+.storageChoice p{text-align:center;margin:10px 8px 0}
+#localOnly{margin:2px auto;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.safetyNote + .gold{margin-top:15px}
 .page{width:min(94%,670px);margin:0 auto;padding:clamp(36px,6vh,75px) 0 calc(60px + env(safe-area-inset-bottom))}
 .overline{margin-bottom:10px}
 form{width:min(430px,93%);margin:auto}
@@ -304,6 +315,8 @@ dialog .face{width:min(74%,29vh);margin:0 auto 18px}
  .draw.complete .slots span{width:min(15vw,11vh)}
 }
 @media(max-height:470px){
+ .draw.complete .lead,.draw.complete .overline{display:none}
+ .draw.complete .slots{margin:8px 0}
  body:has(.draw) header{display:none}
  .page.draw{height:100dvh;padding-top:4px}
  .page.draw h1{font-size:1rem}

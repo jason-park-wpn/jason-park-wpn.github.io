@@ -40,6 +40,18 @@ function notify(msg){
  clearTimeout(noticeTimer);
  noticeTimer=setTimeout(()=>el.textContent='',2700);
 }
+function retention(){
+ const local='<p>직접 저장한 리딩은 이 브라우저의 리딩 기록에 남아요. 리딩 기록에서 직접 삭제할 수 있어요.</p>';
+ if(!TarotLog.enabled)return '<section class="retention"><h2>개인정보 보관 안내</h2><p>이 미리보기에서는 리딩을 서버에 보내지 않아요.</p>'+local+'</section>';
+ return `<section class="retention" aria-label="개인정보 보관 안내">
+  <h2>개인정보 보관 안내</h2>
+  <p>WPN은 리딩 이용 현황과 오류를 확인하기 위해 카드를 공개할 때 <strong>이름 또는 별명, 질문과 선택지, 리딩 결과, 접속 IP, 이용 시각</strong>을 기록해요.</p>
+  <p>Google Firebase 서울 리전에 <strong>7일간</strong> 보관해요. 7일이 지나면 관리자 화면에서 숨기고 매시간 만료된 기록을 삭제해요. 작업이 지연되면 실제 삭제는 늦어질 수 있어요.</p>
+  <p>브라우저가 <a href="https://www.ipify.org/" target="_blank" rel="noopener noreferrer">ipify</a>에 접속해 공인 IP를 확인해요. 이름·질문·결과는 ipify에 보내지 않아요.</p>
+  <p>서버에 남기고 싶지 않다면 카드 선택 후 <strong>서버 기록 없이 보기</strong>를 눌러 주세요. 이때는 IP도 조회하지 않아요.</p>
+  ${local}
+ </section>`;
+}
 function home(){
  view.innerHTML=`<section class="hero">
   <div class="date">${dateText(Date.now())}</div>
@@ -55,7 +67,7 @@ function home(){
  <div class="options">${topics.map((t,i)=>i?`<a class="topic" href="#read/${i}">
   ${topicArt(i)}<h3>${t.name}</h3><p>${t.description}</p><span>${icon('stack')}${t.roles.length}장</span>
  </a>`:'').join('')}</div></section>
- <footer>타로는 마음을 돌아보고 선택을 돕는 참고용이에요.</footer>`;
+ <footer>${retention()}타로는 마음을 돌아보고 선택을 돕는 참고용이에요.</footer>`;
 }
 function readHistory(){
  try{return JSON.parse(localStorage.getItem(storageKey)||'[]')}catch{return []}
@@ -89,6 +101,8 @@ function setup(i){
  <label>나의 질문 <small>선택</small>
  <input name="question" autocomplete="off" maxlength="90" placeholder="${['오늘 나에게 필요한 조언은?','이 일을 계속하면 어떤 변화가 생길까?','우리 두 사람은 어떤 점이 잘 맞을까?','두 가지 중 어떤 선택이 내게 어울릴까?','앞으로 우리의 관계는 어떻게 달라질까?'][i]}"></label>
  ${i===3?'<div class="choices"><label>선택 A<input name="a" maxlength="24" placeholder="첫 번째 선택지"></label><label>선택 B<input name="b" maxlength="24" placeholder="두 번째 선택지"></label></div>':''}
+ ${TarotLog.enabled?`<details class="storageInfo"><summary>카드 공개 시 이름·질문·결과·IP를 7일 보관해요</summary>${retention()}</details>
+ <p class="safetyNote">민감한 정보나 다른 사람의 실명은 적지 마세요.</p>`:''}
  <button class="gold" type="submit">${icon('shuffle')}카드 섞기</button>
  <p class="hint">평소 잘 쓰지 않는 손으로 눌러보세요.</p>
  </form><a class="plain" href="#home">처음으로</a></section>`;
@@ -117,6 +131,7 @@ function deal(read){
    <button class="plain" id="again">${icon('shuffle')}다시 섞기</button>
   </div>
   <button class="gold" hidden>${spark}카드 공개하기${spark}</button>
+  ${TarotLog.enabled?'<div class="storageChoice" hidden><p>공개하면 이름·질문·결과·IP가 서버에 7일간 저장돼요.</p><button class="plain" id="localOnly">서버 기록 없이 보기</button></div>':''}
  </section>`;
  window.scrollTo(0,0);
  const ribbon=$('.ribbon'), table=$('.table'), go=$('.gold'), again=$('#again');
@@ -130,6 +145,7 @@ function deal(read){
   table.hidden=finished;
   again.style.visibility=k?'hidden':'visible';
   go.hidden=!finished;
+  if($('.storageChoice'))$('.storageChoice').hidden=!finished;
   if(finished)go.focus({preventScroll:true});
  }
  function fitCards(){
@@ -191,13 +207,16 @@ function deal(read){
   while(ribbon.children[i]?.disabled)i+=stride;
   ribbon.children[i]?.focus({preventScroll:true});
  };
- go.onclick=()=>{
+ function reveal(record){
   if(chosen.size!==n||go.disabled)return;
   go.disabled=true;
+  if(record && TarotLog.enabled)TarotLog.prepare(read);
   read.when=Date.now();
   current=read;
   location.hash='result/'+read.when;
- };
+ }
+ go.onclick=()=>reveal(true);
+ if($('#localOnly'))$('#localOnly').onclick=()=>reveal(false);
  again.onclick=()=>deal(read);
  stageTimer=setTimeout(()=>{
   $('.mixing').remove();
@@ -261,6 +280,9 @@ function results(read){
  <button class="gold" id="save">${icon('save')}${isSaved()?'저장한 기록 보기':'리딩 저장하기'}</button>
  <p class="hint">직접 저장한 리딩은 이 브라우저에 삭제할 때까지 남아요.</p>
  <a href="#read/${i}" class="plain">다시 뽑기</a><a class="plain" href="#home">처음으로</a></section>`;
+ TarotLog.onResult(read,t,deck,reading,daily).catch(()=>{
+  if(location.hash==='#result/'+when)notify('서버 저장을 확인하지 못했어요. 풀이는 그대로 볼 수 있어요.');
+ });
  $('.spread').onclick=e=>{
   const button=e.target.closest('button');if(!button)return;
   const article=view.querySelectorAll('article')[button.dataset.index];
