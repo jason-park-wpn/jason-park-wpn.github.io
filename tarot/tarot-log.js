@@ -2,8 +2,36 @@
 const TarotLog = (() => {
   const database = 'projects/wpn-web-54a90/databases/(default)/documents';
   const endpoint = 'https://firestore.googleapis.com/v1/' + database;
-  const pending = new WeakSet();
+  const pending = new WeakMap();
   const enabled = typeof location !== 'undefined' && location.origin === 'https://wpn.kr' && location.pathname.startsWith('/tarot/');
+
+  // Only the dedicated WPN cookie is used. Its original value never goes into a log.
+  async function browserCode() {
+    if (typeof location === 'undefined' || location.origin !== 'https://wpn.kr'
+        || !/^\/(tarot|mbti)\//.test(location.pathname)) return '';
+    try {
+      const key = '__Host-wpn-visitor';
+      const read = async () => typeof cookieStore !== 'undefined'
+        ? (await cookieStore.get(key))?.value
+        : document.cookie.match(/(?:^|;\s*)__Host-wpn-visitor=([^;]*)/)?.[1];
+      let seed = await read();
+      if (!/^[a-f0-9]{32}$/.test(seed || '')) {
+        const value = crypto.randomUUID().replaceAll('-', '');
+        document.cookie = key+'='+value+'; Max-Age=604800; Path=/; Secure; SameSite=Strict';
+        seed = await read();
+        if (!/^[a-f0-9]{32}$/.test(seed || '')) return '';
+      }
+      const data = new TextEncoder().encode('wpn.kr/browser/v1/'+seed);
+      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
+      let code = '';
+      for (const byte of hash) {
+        if (byte >= 234) continue; // 9 equal groups of 26 letters
+        code += String.fromCharCode(65 + byte % 26);
+        if (code.length === 8) return code;
+      }
+    } catch { /* Cookie access can be disabled independently of result logging. */ }
+    return '';
+  }
 
   async function request(url, body) {
     const options = {credentials:'omit', cache:'no-store', referrerPolicy:'no-referrer',
@@ -59,7 +87,9 @@ const TarotLog = (() => {
     currentDocument:{exists:false},updateTransforms:stamp});
 
   async function onResult(read,topic,deck,reading,daily) {
-    if (!enabled || !pending.delete(read)) return false;
+    if (!enabled || !pending.has(read)) return false;
+    const withCode = pending.get(read);
+    pending.delete(read);
     const {ip} = await request('https://api64.ipify.org?format=json');
     if (typeof ip !== 'string' || !/^[0-9a-fA-F:.]{2,45}$/.test(ip)) throw new Error('IP unavailable');
     const id = crypto.randomUUID().replaceAll('-','');
@@ -69,6 +99,11 @@ const TarotLog = (() => {
       topic:text(topic.name), result:text(formatResult(read,topic,deck,reading,daily)),
       noticeVersion:text('retention-v2')
     };
+    const code = withCode ? await browserCode() : '';
+    if (code) {
+      fields.browserCode = text(code);
+      fields.noticeVersion = text('retention-v3');
+    }
     await request(endpoint+':commit',{writes:[
       doc('tarotLogs/'+id,fields), doc('tarotExpiry/'+id,{})
     ]});
@@ -76,6 +111,6 @@ const TarotLog = (() => {
     cleanup().catch(()=>{});
     return true;
   }
-  return {enabled, prepare:read=>pending.add(read), onResult, cleanup};
+  return {enabled, prepare:(read,withCode=false)=>pending.set(read,withCode), onResult, cleanup, browserCode};
 })();
 if (typeof module !== 'undefined') module.exports = TarotLog;
