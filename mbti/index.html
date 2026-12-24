@@ -8,7 +8,7 @@
 <meta name="description" content="일상의 선택으로 알아보는 나의 MBTI. 나와 닮은 마블, 원피스, 역사 속 인물을 만나 보세요.">
 <link rel="icon" href="../tarot/giwa.svg">
 <link rel="stylesheet" href="../tarot/fonts/serif.css">
-<script defer src="../tarot/tarot-log.js"></script>
+<script defer src="../tarot/tarot-log.js?v=browser1"></script>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--ink:#070f26;--gold:#f6d493;--pale:#c4cee2;--edge:1px solid #f4d6914d;--serif:"Noto Serif KR",Batang,serif}
 body{margin:0;background:var(--ink);color:#fff7e9;font:16px/1.62 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:center;letter-spacing:-.026em;word-break:keep-all;overflow-wrap:anywhere}
@@ -554,6 +554,11 @@ async function recordResult(type,scores){
   const doc=(group,fields)=>({update:{name:db+'/'+group+'/'+id,fields},currentDocument:{exists:false},updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}]});
   const result=type+' · '+['EI','SN','TF','JP'].map(([a,b])=>[a,scores[a],b,scores[b]].join(' ')).join(' / ');
   const fields=Object.fromEntries(Object.entries({topic:'MBTI',name:'',question:'',ip,result,noticeVersion:'mbti-v1'}).map(([k,stringValue])=>[k,{stringValue}]));
+  const code=typeof TarotLog!=='undefined' && await TarotLog.browserCode?.();
+  if(code){
+    fields.browserCode={stringValue:code};
+    fields.noticeVersion={stringValue:'mbti-v2'};
+  }
   await get('https://firestore.googleapis.com/v1/'+db+':commit',{writes:[doc('tarotLogs',fields),doc('tarotExpiry',{})]});
   if(typeof TarotLog!=='undefined')TarotLog.cleanup().catch(()=>{});
 }
@@ -972,7 +977,7 @@ function extend(){
 function finish(){
   render(`<section class="panel">${stars}<h1>모두 답했어요</h1>
     <p>${pos}개의 선택을 바탕으로 내 성향과<br> 닮은 인물을 확인해 보세요.</p>
-    ${loggingEnabled?'<small>결과 보기를 누르면 ipify로 조회한 IP와 유형·지표별 점수를 Firebase에 7일간 보관해요. 개별 답변은 전송하지 않아요.</small>':''}
+    ${loggingEnabled?'<small>결과 보기를 누르면 ipify로 조회한 IP와 유형·지표별 점수, 브라우저 코드를 Firebase에 7일간 보관해요. 타로와 MBTI의 같은 브라우저를 구분하기 위해 7일짜리 쿠키를 사용해요. 개별 답변은 전송하지 않아요.</small>':''}
     ${btn('result','결과 보기 →','gold')}
     ${loggingEnabled?btn('private','서버 기록 없이 보기'):''}
     ${btn('back','← 이전 질문')}</section>`,'quiz');
