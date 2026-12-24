@@ -103,6 +103,21 @@ dialog::backdrop{background:#020617c9}
 #close{font-size:28px;width:44px}
 #pages p{font-size:14px}
 #pages section{margin-top:26px}
+.stories{text-align:left;background:#101e39;border:var(--edge);border-radius:16px;margin:14px 0 22px}
+.stories summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:12px 18px;font-size:17px;color:var(--gold);font-weight:600;cursor:pointer;list-style:none}
+.stories summary::-webkit-details-marker{display:none}
+.stories summary span{margin-left:auto;font-weight:400;color:var(--pale);font-size:12px}
+.stories summary:after{content:"";flex:none;width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)}
+.stories[open] summary:after{transform:translateY(2px) rotate(225deg)}
+.story{border-top:1px solid #efce8b30;padding:20px clamp(14px,4vw,24px) 15px}
+.story h4{display:flex;align-items:baseline;gap:10px;font:600 18px/1.6 var(--serif);margin:0 0 9px}
+.story h4 small{font:500 12px/1.6 sans-serif;flex:none;color:var(--gold)}
+.story p,#pages .story p{font-size:15px;line-height:1.77}
+.story .why{border-left:2px solid #deb06f;margin:12px 0 4px;padding-left:12px;color:#ffebc5}
+.story cite{display:block;font-size:13px;color:var(--pale);font-style:normal;margin-top:12px}
+.story cite a{display:inline-block;min-height:0;padding:10px 0;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#c4cee277}
+.story cite:has(a){margin:0 0 -6px}
+.bookbar{z-index:1}
 body:has(dialog[open]){overflow:hidden}
 @media(max-width:650px){
  body:before{background-image:linear-gradient(#060e2333,#070f2640 65%,#070f26),url(../tarot/portrait.webp)}
@@ -122,7 +137,8 @@ body:has(dialog[open]){overflow:hidden}
  :root{color-scheme:light}header,.actions,.portrait span:last-child,body:before,#status,dialog{display:none!important}
  body,main,article,.portrait{background:white!important;box-shadow:none!important;border:none}
  *{color:black!important}main{display:block;padding:0}.result{margin:auto}
- .trio,.stat,article{break-inside:avoid}.meter{print-color-adjust:exact}
+ .trio,.stat,article,.story{break-inside:avoid}.meter{print-color-adjust:exact}
+ .stories{background:white}.stories summary:after{display:none}
 }
 </style>
 </head>
@@ -562,10 +578,334 @@ const profiles={
  ESFP:['활기를 전하는 연출가','눈앞의 재미를 발견하고 주변 사람도 함께 즐기게 만들어요. 즉각적인 반응을 살펴 계획에 없던 즐거움을 만들어 내곤 하죠.','친구가 고민을 꺼내면 기분을 풀어 주기 전에 더 하고 싶은 말이 있는지 물어보세요.','즐거운 약속을 잡을 때 다음 날 쉴 시간도 같이 비워 두세요.']
 };
 
+// Evidence for the scene or event is separate from the interpretive comparison.
+const examples={
+  "닥터 스트레인지": {
+    "type": "INTJ",
+    "ref": "어벤져스: 인피니티 워 (2018)",
+    "scene": "타이탄에서 스트레인지는 타임 스톤으로 1,400만 605개의 미래를 살펴봐요. 그중 타노스를 이기는 경우는 단 하나였죠.",
+    "why": "수많은 갈래를 내다본 뒤 승리라는 목표에서 거꾸로 다음 수를 고르는 점이 INTJ의 장기적인 전략과 닮았어요."
+  },
+  "트라팔가 로": {
+    "type": "INTJ",
+    "ref": "원피스 · 펑크 하자드 편",
+    "scene": "로는 카이도를 쓰러뜨리자며 루피에게 동맹을 제안해요. 첫 표적은 카이도에게 인공 악마의 열매를 공급하는 데 꼭 필요한 과학자 시저였어요.",
+    "why": "강한 적을 보며 ‘저 힘은 어디서 오는 걸까?’부터 따져요. 연결 고리를 찾아 먼저 공략하는 방식이 INTJ답죠.",
+    "url": "https://one-piece.com/story/punk_hazard/index.html"
+  },
+  "아이작 뉴턴": {
+    "type": "INTJ",
+    "ref": "케임브리지대 박물관 · 빛과 색 실험",
+    "scene": "뉴턴은 어두운 방에 햇빛 한 줄기를 들이고 프리즘을 통과시켰어요. 벽에 무지개처럼 색이 펼쳐지는 현상을 토대로 백색광에 여러 색이 섞여 있다고 설명했죠.",
+    "why": "눈앞의 색을 단서로 빛의 구조를 추론하고 실험으로 확인하는 과정에서 INTJ의 큰 그림을 읽는 면이 보여요.",
+    "url": "https://www.museums.cam.ac.uk/story/colour-art-science-and-power/"
+  },
+  "헐크": {
+    "type": "INTP",
+    "ref": "어벤져스: 엔드게임 (2019)",
+    "scene": "브루스 배너는 오랫동안 헐크를 없애려 했어요. 그런데 둘의 장점을 합칠 수 있다고 가정하고 감마선 실험실에서 18개월을 보냈죠.",
+    "why": "‘둘 중 하나만 남아야 할까?’라는 질문으로 출발점을 바꿨어요. 익숙한 전제부터 다시 따지는 INTP와 닮았어요."
+  },
+  "니코 로빈": {
+    "type": "INTP",
+    "ref": "원피스 · 애니메이션 194화",
+    "scene": "하늘섬의 황금 종루에서 로빈은 고대 문자를 읽다가 바로 옆에 해적왕 로저가 남긴 글까지 발견해요.",
+    "why": "다들 보물에 들떠 있을 때 로빈의 관심은 두 기록이 어떻게 이어지는지에 쏠려요. 풀리지 않은 의문을 따라가는 INTP의 호기심이죠.",
+    "url": "https://one-piece.com/anime/194/index.html"
+  },
+  "알베르트 아인슈타인": {
+    "type": "INTP",
+    "ref": "PBS NOVA · 빛에 관한 사고 실험",
+    "scene": "열여섯 살 아인슈타인은 빛을 따라잡아 나란히 달린다면 빛이 어떻게 보일지 상상했어요.",
+    "why": "직접 해 보기 어려운 일도 머릿속에서 조건을 바꿔 가며 따져 봐요. 익숙한 이론의 빈틈을 찾는 INTP의 탐구 방식과 잘 맞아요.",
+    "url": "https://www.pbs.org/wgbh/nova/einstein/hotsciencelight/index.html"
+  },
+  "블랙 팬서": {
+    "type": "ENTJ",
+    "ref": "블랙 팬서 (2018)",
+    "scene": "트찰라는 오클랜드에 와칸다의 교류 센터를 열기로 해요. 나키아에게는 사회 활동을, 슈리에게는 과학과 기술 교류를 맡기죠.",
+    "why": "‘세상과 지식을 나누자’는 비전을 장소와 담당자까지 정한 사업으로 옮겨요. 방향을 세우고 사람을 배치하는 ENTJ의 면모예요."
+  },
+  "크로커다일": {
+    "type": "ENTJ",
+    "ref": "원피스 · 애니메이션 104화",
+    "scene": "크로커다일은 유토피아 작전을 시작한 뒤 비비가 살아 있다는 보고를 받아요. 그러자 비비와 반란군 지도자 코자의 만남부터 막으라고 지시하죠.",
+    "why": "계획을 뒤집을 변수를 짚고 조직의 우선순위를 바로 바꾸는 모습에서 ENTJ의 지휘 방식을 읽을 수 있어요.",
+    "url": "https://one-piece.com/anime/104/index.html"
+  },
+  "나폴레옹": {
+    "type": "ENTJ",
+    "ref": "나폴레옹 재단 · 1804년 프랑스 민법전",
+    "scene": "나폴레옹은 지역마다 달랐던 민사 법규를 한데 모으는 과정에서 국사원 회의를 직접 주재했어요. 여러 초안과 논의를 거쳐 1804년 민법전이 나왔죠.",
+    "why": "서로 다른 관행을 하나의 기준으로 정리하고 여러 사람의 논의를 결론까지 이끄는 점이 ENTJ와 닮았어요.",
+    "url": "https://www.napoleon.org/en/history-of-the-two-empires/articles/the-french-civil-code-or-code-civil-21-march-1804-an-overview/"
+  },
+  "아이언맨": {
+    "type": "ENTP",
+    "ref": "아이언맨 (2008)",
+    "scene": "동굴에 갇힌 토니 스타크는 미사일을 만들라는 요구를 받아요. 그는 인센과 함께 무기 부품을 뜯어 탈출에 쓸 첫 슈트를 만들죠.",
+    "why": "무기 부품을 탈출용 장비의 재료로 다시 본 거예요. 주어진 조건을 뒤집고 서로 다른 기술을 조합하는 ENTP다운 발상이에요."
+  },
+  "우솝": {
+    "type": "ENTP",
+    "ref": "원피스 · 애니메이션 697화",
+    "scene": "슈가가 루피와 로를 장난감으로 바꾸려는 순간, 우솝은 멀리서 특수탄을 쏴요. 탄 안에서 우솝의 우스꽝스러운 얼굴을 본뜬 인형이 튀어나오자 슈가가 기절하죠.",
+    "why": "상대가 전에 무엇에 놀랐는지 기억해 저격과 장난을 결합했어요. 엉뚱해 보이는 두 아이디어를 연결하는 ENTP의 재치가 돋보여요.",
+    "url": "https://one-piece.com/anime/o2787/index.html"
+  },
+  "레오나르도 다빈치": {
+    "type": "ENTP",
+    "ref": "미국 의회도서관 · 새의 비행에 관한 코덱스",
+    "scene": "다빈치는 새가 날 때 날개와 공기가 어떻게 작용하는지 관찰해 수첩에 그림과 글로 남겼어요. 새의 움직임은 날개를 퍼덕이는 비행 장치의 아이디어로도 이어졌죠.",
+    "why": "새를 보다가 사람이 날 수 있는 기계를 떠올려요. 자연에서 발견한 원리를 발명에 옮겨 보는 호기심이 ENTP와 닮았어요.",
+    "url": "https://www.loc.gov/resource/gdcwdl.wdl_19477/?st=gallery"
+  },
+  "비전": {
+    "type": "INFJ",
+    "ref": "완다비전 (2021) · 9화",
+    "scene": "자신을 없애러 온 화이트 비전에게 비전은 부품을 모두 바꾼 배도 같은 배인지 물어요. 둘은 싸움을 멈추고 무엇이 자신을 비전으로 만드는지 함께 고민하죠.",
+    "why": "상대의 지시 뒤에 숨은 정체성 문제를 읽고 비유로 대화의 문을 열었어요. 갈등의 뿌리부터 풀려는 INFJ의 면이 보여요."
+  },
+  "후지토라": {
+    "type": "INFJ",
+    "ref": "원피스 · 애니메이션 735화",
+    "scene": "드레스로자에서 후지토라는 해군 대장인 자신이 직접 왕과 시민들 앞에 무릎을 꿇고 세계정부의 책임을 인정해요.",
+    "why": "사람들이 겪은 고통과 앞으로 회복해야 할 신뢰를 함께 봤어요. 자신이 옳다고 믿는 원칙을 공개적인 행동으로 옮기는 INFJ의 모습과 닮았어요.",
+    "url": "https://one-piece.com/anime/o2863/index.html"
+  },
+  "공자": {
+    "type": "INFJ",
+    "ref": "논어 · 선진편 〈들은 것을 바로 행할까요〉",
+    "scene": "들은 것을 바로 실천해도 되느냐는 같은 질문에 공자는 자로에게는 먼저 상의하라고, 염유에게는 바로 해 보라고 답했어요. 자로는 앞서 나가고 염유는 물러서는 편이었거든요.",
+    "why": "같은 질문에서도 두 제자가 각각 넘어야 할 고비를 읽어 냈어요. 사람마다 성장에 필요한 조언을 다르게 건네는 점이 INFJ답죠.",
+    "url": "https://www.analects.net/analects/11/22/"
+  },
+  "스칼렛 위치": {
+    "type": "INFP",
+    "ref": "완다비전 (2021) · 9화",
+    "scene": "완다는 웨스트뷰 주민들이 자신의 슬픔과 악몽을 함께 겪고 있다는 걸 듣게 돼요. 비전과 아이들에게 작별을 고하고 자신이 만든 마법의 경계를 거둬요.",
+    "why": "가족을 붙잡고 싶은 마음과 다른 사람의 자유가 충돌했을 때, 괴롭더라도 자기 양심에 맞는 선택을 하는 점이 INFP와 닮았어요."
+  },
+  "코비": {
+    "type": "INFP",
+    "ref": "원피스 · 애니메이션 488화",
+    "scene": "정상전쟁에서 코비는 전투가 이어질수록 구조할 수 있는 사람들까지 죽어 간다고 느껴요. 두려움에 떨면서도 아카이누 앞을 막고 전투를 멈춰 달라고 외치죠.",
+    "why": "모두가 앞으로 달려갈 때도 한 사람의 생명에 대한 자기 믿음을 끝까지 지켜요. INFP의 조용한 신념이 용기로 바뀌는 장면이에요.",
+    "url": "https://one-piece.com/anime/488/index.html"
+  },
+  "빈센트 반 고흐": {
+    "type": "INFP",
+    "ref": "반 고흐 미술관 · 1888년 10월 16일 편지",
+    "scene": "고흐는 동생 테오에게 보낸 편지에서 그림 〈침실〉의 색과 단순한 형태로 휴식과 잠의 느낌을 전하고 싶었다고 설명했어요.",
+    "why": "자기 방을 그리면서 그 안에서 느끼고 싶은 평온까지 색에 담았어요. 마음속 의미를 자신만의 표현으로 옮기는 INFP의 감수성이 보여요.",
+    "url": "https://ontrafel.vangogh.nl/en/story/37/the-colour-has-to-do-the-job-here/"
+  },
+  "캡틴 아메리카": {
+    "type": "ENFJ",
+    "ref": "퍼스트 어벤져 (2011)",
+    "scene": "훈련장에 수류탄이 떨어지자 아직 혈청을 맞기 전인 스티브는 동료들에게 피하라고 외치며 몸으로 수류탄을 덮어요. 훈련용이라는 건 나중에야 알게 되죠.",
+    "why": "평소에 내세우던 ‘사람을 지키겠다’는 가치를 가장 먼저 몸으로 보여 줘요. 행동으로 주변의 신뢰를 얻는 ENFJ의 리더십과 닮았어요."
+  },
+  "네펠타리 비비": {
+    "type": "ENFJ",
+    "ref": "원피스 · 애니메이션 126화",
+    "scene": "알라바스타에서 국왕군과 반란군이 뒤엉켜 싸우는 동안 비비는 계속해서 싸움을 멈추라고 외쳐요. 마침내 비가 내리며 양쪽에 비비의 목소리가 닿죠.",
+    "why": "서로 적이라고 여기는 두 편에 끝까지 말을 걸었어요. 모두가 지키고 싶은 나라를 다시 떠올리게 하는 데서 ENFJ의 중재력이 보여요.",
+    "url": "https://one-piece.com/anime/126/"
+  },
+  "세종대왕": {
+    "type": "ENFJ",
+    "ref": "한국민족문화대백과사전 · 훈민정음 서문",
+    "scene": "세종은 훈민정음 서문에서 백성들이 말하고 싶은 바를 글로 펴기 어려워하는 사정을 들고, 누구나 쉽게 익혀 쓰도록 새 글자를 만들었다고 밝혔어요.",
+    "why": "뜻을 전하기 어려운 사람의 입장에서 출발해 스스로 표현할 수단을 마련했어요. 다른 사람의 가능성을 키워 주는 ENFJ의 모습과 닮았어요.",
+    "url": "https://encykorea.aks.ac.kr/Article/E0065805"
+  },
+  "스파이더맨": {
+    "type": "ENFP",
+    "ref": "스파이더맨: 홈커밍 (2017)",
+    "scene": "벌처의 날개가 폭발할 위험을 알아챈 피터는 방금까지 자신을 공격했던 그에게 경고해요. 결국 폭발이 일어나자 불길 속에서 그를 끌어내죠.",
+    "why": "눈앞의 상대를 ‘악당’이라는 한 가지 역할에 가두지 않아요. 싸움 도중에도 다른 결말을 떠올리고 행동을 바꾸는 ENFP의 유연함이 보여요."
+  },
+  "루피": {
+    "type": "ENFP",
+    "ref": "원피스 · 애니메이션 807·808화",
+    "scene": "상디가 동료로 돌아갈 생각이 없다며 자신을 걷어차도 루피는 그 말 뒤의 괴로움을 알아봐요. 상디가 돌아올 때까지 그가 만든 음식만 먹겠다며 기다리죠.",
+    "why": "상디가 다시 함께할 미래를 믿고 둘만의 약속을 즉석에서 만들어요. 사람과 가능성을 포기하지 않는 ENFP다운 선택이에요.",
+    "url": "https://one-piece.com/anime/o4525/index.html"
+  },
+  "모차르트": {
+    "type": "ENFP",
+    "ref": "모차르테움 · 12개의 변주곡 K.265",
+    "scene": "모차르트는 오늘날 ‘작은 별’로도 친숙한 프랑스 노래 선율을 가지고 열두 가지 변주를 썼어요. 같은 가락이 리듬과 꾸밈에 따라 매번 새롭게 들려요.",
+    "why": "익숙한 한 소절에서도 ‘이렇게 바꾸면 어떨까?’라는 생각이 꼬리를 물어요. 하나의 출발점에서 여러 가능성을 펼치는 ENFP와 닮았어요.",
+    "url": "https://kv.mozarteum.at/en/work/thema-4058"
+  },
+  "워 머신": {
+    "type": "ISTJ",
+    "ref": "아이언맨 3 (2013)",
+    "scene": "해상 시설에서 토니가 페퍼를 구하러 가는 동안 로디는 납치된 대통령에게 접근해 무사히 구출해요.",
+    "why": "여러 위험이 한꺼번에 벌어져도 자신이 책임진 사람을 안전하게 데려오는 데 집중해요. 맡은 임무를 끝까지 마무리하는 ISTJ의 든든함이 드러나요."
+  },
+  "징베": {
+    "type": "ISTJ",
+    "ref": "원피스 · 애니메이션 853화",
+    "scene": "거대한 파도가 써니호를 덮치려 하자 징베는 동료들에게 단단히 붙잡으라고 외쳐요. 키를 돌려 파도 안쪽에 잠깐 생기는 빈 공간으로 배를 통과시키죠.",
+    "why": "오랜 경험으로 파도의 모양을 알아보고 정확한 순간에 키를 돌렸어요. 축적해 둔 지식을 차분하게 꺼내 쓰는 ISTJ의 강점과 닮았어요.",
+    "url": "https://one-piece.com/anime/o4847/index.html"
+  },
+  "요한 제바스티안 바흐": {
+    "type": "ISTJ",
+    "ref": "네덜란드 바흐 협회 · 평균율 클라비어곡집",
+    "scene": "바흐는 〈평균율 클라비어곡집〉에서 장조와 단조를 합친 24개 조성마다 전주곡과 푸가를 한 쌍씩 썼어요. 두 권 모두 같은 체계를 따르죠.",
+    "why": "서로 다른 곡에 개성을 담으면서도 처음 세운 분류 기준을 마지막까지 지켰어요. 빈칸 없이 체계를 완성하는 ISTJ의 꼼꼼함이 보여요.",
+    "url": "https://www.bachvereniging.nl/en/bwv/bwv-864"
+  },
+  "그루트": {
+    "type": "ISFJ",
+    "ref": "가디언즈 오브 갤럭시 (2014)",
+    "scene": "우주선이 추락하기 시작하자 그루트는 몸에서 가지를 뻗어 동료들을 둥글게 감싸요. 충격을 자기 몸으로 받아 내는 보호막을 만든 거예요.",
+    "why": "위험한 순간에 누가 다칠지 먼저 살피고 자신이 가진 것으로 안전한 자리를 마련해요. 가까운 사람을 행동으로 돌보는 ISFJ와 닮았어요."
+  },
+  "토니토니 쵸파": {
+    "type": "ISFJ",
+    "ref": "원피스 · 애니메이션 1023화",
+    "scene": "빙귀에 걸린 사람들이 늘어나자 쵸파는 치료제를 안개처럼 퍼뜨려요. 전장에 있는 적군과 아군 모두가 약을 받을 수 있었죠.",
+    "why": "마지막 한 명에게까지 치료가 닿을 방법을 고민했어요. 돌봄을 구체적인 행동으로 끝까지 이어 가는 ISFJ다운 면이에요.",
+    "url": "https://one-piece.com/anime/o6183/index.html"
+  },
+  "플로렌스 나이팅게일": {
+    "type": "ISFJ",
+    "ref": "플로렌스 나이팅게일 박물관 · 크림 전쟁 통계",
+    "scene": "나이팅게일은 크림 전쟁에서 부상보다 질병으로 더 많은 병사가 숨졌다는 사실을 도표로 보여 줬어요.",
+    "why": "병상 곁에서 느낀 문제를 꼼꼼한 기록으로 남겨 다음 환자의 위험까지 줄이려 했어요. 세심한 관찰을 꾸준한 돌봄으로 잇는 점이 ISFJ와 닮았어요.",
+    "url": "https://www.florence-nightingale.co.uk/about-florence-nightingale/"
+  },
+  "닉 퓨리": {
+    "type": "ESTJ",
+    "ref": "아이언맨 (2008) · 엔딩 크레디트 뒤 장면",
+    "scene": "토니가 자신이 아이언맨이라고 밝힌 뒤, 닉 퓨리는 그의 집을 찾아와 어벤져스 계획을 꺼내요. 토니에게 더 큰 팀의 일원이 될 가능성을 제시하죠.",
+    "why": "혼자 활동하는 영웅을 보자 이미 구상한 조직에 어떤 역할로 합류시킬지 생각해요. 필요한 인재를 찾아 직접 움직이는 ESTJ의 실행력이 보여요."
+  },
+  "아카이누": {
+    "type": "ESTJ",
+    "ref": "원피스 · 애니메이션 474화",
+    "scene": "마린포드에서 해군의 포위벽이 올라오자 아카이누는 ‘유성화산’으로 얼어붙은 바다를 녹여요. 해적들이 딛고 있던 발판이 사라지죠.",
+    "why": "포위 작전의 목적을 이해하고 현장에서 무엇을 없애야 하는지 바로 판단했어요. 정해진 작전을 구체적인 행동으로 옮기는 방식이 ESTJ와 닮았어요.",
+    "url": "https://one-piece.com/anime/474/index.html"
+  },
+  "율리우스 카이사르": {
+    "type": "ESTJ",
+    "ref": "수에토니우스 · 황제전 〈카이사르〉 40장",
+    "scene": "달력과 계절이 어긋나자 카이사르는 한 해를 365일로 맞추고 4년마다 하루를 더하는 방식으로 로마의 달력을 고쳤어요.",
+    "why": "그때그때 날짜를 조정하던 문제에 모두가 따를 수 있는 반복 규칙을 세웠어요. 운영의 혼선을 제도로 정리하는 ESTJ의 면모예요.",
+    "url": "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/Julius%2A.html"
+  },
+  "미즈 마블": {
+    "type": "ESFJ",
+    "ref": "미즈 마블 (2022) · 6화",
+    "scene": "카말라는 쫓기는 캄란을 돕기 위해 친구들과 학교에 모여요. 친구들이 추격자들의 주의를 돌려 캄란이 빠져나갈 시간을 벌죠.",
+    "why": "도움이 필요한 친구를 중심으로 주변 사람들을 모아 각자 할 수 있는 일을 찾아요. 관계를 실제 협력으로 잇는 ESFJ의 강점이에요."
+  },
+  "상디": {
+    "type": "ESFJ",
+    "ref": "원피스 · 애니메이션 21화",
+    "scene": "돈이 없다는 이유로 식당에서 쫓겨난 깅에게 상디는 따로 음식을 내줘요. 깅이 굶주렸다는 걸 알아봤기 때문이죠.",
+    "why": "도움을 청하기도 어려운 사람의 처지를 읽고 자기가 가장 잘하는 요리로 응답해요. 상대가 당장 필요한 걸 챙기는 ESFJ의 따뜻함이 보여요.",
+    "url": "https://one-piece.com/anime/21/index.html"
+  },
+  "찰스 디킨스": {
+    "type": "ESFJ",
+    "ref": "스미스소니언 · 크리스마스 캐럴의 배경",
+    "scene": "디킨스는 가난한 아이들을 가르치는 런던의 학교를 방문했어요. 그곳에서 본 아이들의 처지는 〈크리스마스 캐럴〉을 쓰는 데 영향을 줬죠.",
+    "why": "직접 만난 이웃의 어려움을 더 많은 사람이 공감할 수 있는 이야기로 옮겼어요. 공동체의 관심을 돌봄으로 이끌려는 ESFJ와 닮았어요.",
+    "url": "https://www.smithsonianmag.com/smart-news/why-charles-dickens-wrote-christmas-carol-180961507/"
+  },
+  "울버린": {
+    "type": "ISTP",
+    "ref": "엑스맨 (2000)",
+    "scene": "자유의 여신상에서 쓰러진 로그를 본 울버린은 로그의 얼굴에 손을 대요. 타인의 능력을 흡수하는 로그에게 자신의 치유 능력을 넘겨주는 거죠.",
+    "why": "상대와 자신이 가진 능력이 어떻게 작동하는지 이해하고 현장에서 곧바로 조합했어요. 손에 있는 수단으로 문제를 푸는 ISTP다운 판단이에요."
+  },
+  "조로": {
+    "type": "ISTP",
+    "ref": "원피스 · 애니메이션 119화",
+    "scene": "강철 같은 몸을 가진 Mr.1에게 검이 통하지 않자 조로는 스승의 가르침을 떠올려요. 주변 사물의 호흡을 느끼고 강철의 호흡을 짚어 마침내 베어 내죠.",
+    "why": "시도가 통하지 않는 순간 감각을 곤두세워 기술을 조정했어요. 직접 부딪치며 원리를 터득하는 ISTP의 면모가 드러나요.",
+    "url": "https://one-piece.com/anime/119/"
+  },
+  "오빌 라이트": {
+    "type": "ISTP",
+    "ref": "미국 항공우주국 · 라이트 형제의 풍동 실험",
+    "scene": "1901년 오빌은 형 윌버와 함께 바람을 일으키는 실험 장치를 만들었어요. 여러 모양의 작은 날개가 받는 양력과 항력을 직접 비교했죠.",
+    "why": "기존 수치가 실제 비행과 맞지 않자 측정 도구부터 직접 만들었어요. 만들고 시험하며 해결책을 좁혀 가는 ISTP의 방식이에요.",
+    "url": "https://www.grc.nasa.gov/WWW/K-12/airplane/wrights/models.html"
+  },
+  "맨티스": {
+    "type": "ISFP",
+    "ref": "가디언즈 오브 갤럭시 VOL. 2 (2017)",
+    "scene": "맨티스는 동료들이 위기에 몰리자 살아 있는 행성 에고의 표면에 손을 대고 그를 잠재워요. 그 상태를 유지하는 동안 동료들은 반격할 시간을 벌죠.",
+    "why": "접촉을 통해 상대의 상태를 느끼는 섬세한 능력을 동료들을 위해 써요. 지금 이 순간의 감각을 믿고 조용히 힘을 보태는 점이 ISFP와 닮았어요."
+  },
+  "브룩": {
+    "type": "ISFP",
+    "ref": "원피스 · 애니메이션 380화",
+    "scene": "룸바 해적단이 마지막으로 함께 연주할 때 브룩과 동료들은 언젠가 고래 라분에게 들려주려고 〈빙크스의 술〉을 녹음해요.",
+    "why": "다시 만나고 싶은 마음을 친구들의 목소리와 악기 소리에 담았어요. 소중한 감정을 예술로 남기는 ISFP의 표현 방식과 닮았어요.",
+    "url": "https://one-piece.com/anime/380/index.html"
+  },
+  "클로드 모네": {
+    "type": "ISFP",
+    "ref": "미국 국립미술관 · 루앙 대성당 연작",
+    "scene": "모네는 루앙 대성당의 같은 정면을 거듭 그렸어요. 하루 동안 빛과 공기가 달라질 때마다 캔버스를 바꿔 가며 그 순간의 색을 붙잡았죠.",
+    "why": "같은 건물에서도 매 순간 다르게 보이는 빛을 섬세하게 알아채요. 지금 느낀 인상을 자기 색으로 표현하는 ISFP의 강점이 보여요.",
+    "url": "https://www.nga.gov/artworks/46654-rouen-cathedral-west-facade-sunlight"
+  },
+  "토르": {
+    "type": "ESTP",
+    "ref": "토르: 라그나로크 (2017)",
+    "scene": "망치를 잃은 토르는 아스가르드에서 헬라에게 밀리다가 자신의 힘으로 번개를 불러내요. 곧장 무지개다리 위 전투에 뛰어들죠.",
+    "why": "익숙한 무기가 사라진 상황에서 새로 깨달은 힘을 바로 실전에 써요. 움직이면서 돌파구를 찾는 ESTP의 순발력과 닮았어요."
+  },
+  "에이스": {
+    "type": "ESTP",
+    "ref": "원피스 · 애니메이션 483화",
+    "scene": "마린포드에서 아카이누의 공격이 루피를 향하는 순간, 에이스는 두 사람 사이로 뛰어들어 동생을 감싸요.",
+    "why": "눈앞의 위험을 순식간에 알아채고 몸을 움직였어요. 위급한 순간에 판단이 곧 행동으로 이어지는 ESTP의 면이 보여요.",
+    "url": "https://one-piece.com/anime/483/index.html"
+  },
+  "마르코 폴로": {
+    "type": "ESTP",
+    "ref": "동방견문록 · 쿠빌라이 칸의 지폐",
+    "scene": "마르코 폴로의 여행기에는 원나라에서 나무껍질로 지폐를 만들고 관리들이 서명과 도장을 더하는 과정이 구체적으로 나와요.",
+    "why": "낯선 화폐를 보며 무엇으로 만들고 어떻게 돈으로 통하게 하는지 세세히 짚었어요. 현실에서 물건과 제도가 작동하는 방식에 눈길이 가는 ESTP와 닮았어요.",
+    "url": "https://www.superphysics.org/research/marco-polo/travels/volume-1/book-2/chapter-24/"
+  },
+  "스타로드": {
+    "type": "ESFP",
+    "ref": "가디언즈 오브 갤럭시 (2014)",
+    "scene": "로난이 마지막 공격을 하려는 순간 스타로드는 갑자기 춤을 추며 대결을 신청해요. 로난이 어리둥절해진 사이 동료들은 반격할 시간을 벌죠.",
+    "why": "모두가 긴장한 순간 상대의 시선을 끌 만한 즉흥 공연을 펼쳤어요. 분위기를 단번에 바꾸는 ESFP의 재치가 돋보여요."
+  },
+  "프랑키": {
+    "type": "ESFP",
+    "ref": "원피스 · 애니메이션 557화",
+    "scene": "어인섬 전투에서 두 대의 기계가 함정에 빠지자 프랑키는 그 자리에서 둘을 합체시켜 거대한 로봇 ‘프랑키 장군’을 선보여요.",
+    "why": "곤란한 순간을 신형 로봇의 화려한 등장 무대로 바꿨어요. 손재주에 사람들을 들뜨게 할 연출까지 더하는 점이 ESFP답죠.",
+    "url": "https://one-piece.com/anime/557/"
+  },
+  "찰리 채플린": {
+    "type": "ESFP",
+    "ref": "채플린 공식 아카이브 · 황금광 시대 (1925)",
+    "scene": "〈황금광 시대〉에서 채플린은 작은 빵 두 개에 포크를 꽂고 마치 구두를 신은 두 발처럼 움직여 춤을 보여 줘요.",
+    "why": "평범한 식탁 위 물건과 손동작만으로 보는 사람이 웃게 만들어요. 바로 눈앞의 소재로 즐거움을 나누는 ESFP의 표현력이 보여요.",
+    "url": "https://www.charliechaplin.com/en/films/2-the-gold-rush/videos/1465-Gold-Rush-Rolls-Dance"
+  }
+};
+
 const main=document.querySelector('main'), book=document.querySelector('dialog');
 const groups=['마블','원피스','역사 속 인물'];
 const types=Object.keys(profiles);
-const disclaimer='인물은 성향을 바탕으로 상상해 연결했어요. 실제 인물의 검사 결과와는 무관해요.';
+const disclaimer='작품과 기록 속 행동을 바탕으로 해석한 유형이에요. 실제 검사 결과와는 무관하며, 줄거리의 주요 내용이 나와요.';
 const label={E:'외향',I:'내향',S:'감각',N:'직관',T:'사고',F:'감정',J:'판단',P:'인식'};
 const traits={E:'대화를 나누고 함께 움직일 때 활력을 얻어요.',I:'혼자 생각을 정리하며 기운을 되찾아요.',S:'직접 본 예시와 구체적인 정보를 먼저 살펴요.',N:'전체 흐름과 앞으로의 가능성에 먼저 눈길이 가요.',T:'결정할 때 일관된 기준과 근거를 먼저 따져요.',F:'선택이 사람에게 미칠 영향과 가치를 먼저 생각해요.',J:'일정을 미리 정해 두면 마음이 편해요.',P:'상황에 맞게 선택지를 열어 둘 때 편안해요.'};
 const title=['에너지 충전','정보 받아들이기','결정의 기준','생활 방식'];
@@ -644,6 +984,23 @@ function portraits(type){
     return `<button class="portrait" data-save="${i}" aria-label="${names[i]} 그림 저장"><span>${g}</span><img src="${images[i]}" alt="${names[i]}"><b>${names[i]}</b><span>↓ 그림 저장</span></button>`;
   }).join('')}</div>`;
 }
+function stories(type,expanded=false){
+  const start=types.indexOf(type)*3;
+  const items=names.slice(start,start+3).map((name,j)=>{
+    const {scene,why,ref,url}=examples[name];
+    const source=url?`<a href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${ref} 자료 보기 (새 창)">${ref} ↗</a>`:ref;
+    return `<div class="story">
+      <h4><small>${groups[j]}</small>${name}</h4>
+      <p>${scene}</p>
+      <p class="why">${why}</p>
+      <cite>${source}</cite>
+    </div>`;
+  }).join('');
+  return `<details class="stories"${expanded?' open':''}>
+    <summary>왜 ${type}일까요?<span>인물별 사례</span></summary>
+    ${items}
+  </details>`;
+}
 function bars(scores){
   return axes.map(([a,b],i)=>{
     const x=scores[a],y=scores[b],p=Math.round(x*100/(x+y)),near=Math.abs(x-y)===1;
@@ -663,6 +1020,7 @@ function reveal(save){
     <p>${strength}</p>
     <h3>✦ &nbsp; 나를 닮은 세 인물 &nbsp; ✦</h3>${portraits(type)}
     <small>${disclaimer}</small>
+    ${stories(type,true)}
     <article><h2>나의 네 가지 성향</h2><small>${pos}문항 중 각 지표에 해당하는 응답 비율이에요.</small>${bars(scores)}</article>
     <article><h3>사람들과 함께할 때</h3><p>${relation}</p><h3>오늘 해 볼 작은 실험</h3><p>${tip}</p></article>
     <div id="status" role="status"></div>
@@ -673,7 +1031,7 @@ function reveal(save){
 }
 function gallery(){
   const pages=document.querySelector('#pages');
-  if(!pages.children.length)pages.innerHTML=`<p>${disclaimer}</p>${types.map(t=>`<section><h3>${t} · ${profiles[t][0]}</h3>${portraits(t)}</section>`).join('')}`;
+  if(!pages.children.length)pages.innerHTML=`<p>${disclaimer}</p>${types.map(t=>`<section><h3>${t} · ${profiles[t][0]}</h3>${portraits(t)}${stories(t)}</section>`).join('')}`;
   book.showModal();
   book.scrollTop=0;
 }
