@@ -115,7 +115,7 @@ function deal(read){
    <button class="plain" id="again">${icon('shuffle')}다시 섞기</button>
   </div>
   <button class="gold" hidden>${spark}카드 공개하기${spark}</button>
-  ${TarotLog.enabled?'<div class="storageChoice" hidden><p>공개하면 질문·결과·IP가 서버에 7일간 저장돼요.</p><button class="plain" id="localOnly">서버 기록 없이 보기</button></div>':''}
+  ${TarotLog.enabled?'<div class="storageChoice" hidden><p>카드를 공개하면 질문·결과·IP와 브라우저 코드를 7일간 저장해요. 타로와 MBTI의 같은 브라우저를 구분하기 위해 7일짜리 쿠키를 사용해요.</p><button class="plain" id="localOnly">서버 기록 없이 보기</button></div>':''}
  </section>`;
  window.scrollTo(0,0);
  const ribbon=$('.ribbon'), table=$('.table'), go=$('.gold'), again=$('#again');
@@ -194,7 +194,7 @@ function deal(read){
  function reveal(record){
   if(chosen.size!==n||go.disabled)return;
   go.disabled=true;
-  if(record && TarotLog.enabled)TarotLog.prepare(read);
+  if(record && TarotLog.enabled)TarotLog.prepare(read,true);
   read.when=Date.now();
   current=read;
   location.hash='result/'+read.when;
