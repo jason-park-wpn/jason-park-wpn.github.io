@@ -84,8 +84,6 @@ function setup(i){
  ${heading(t.name,'한 가지 질문을 구체적으로 떠올려 보세요.')}
  <form>
  ${pile}
- <label>이름 <small>선택</small>
- <input name="nickname" autocomplete="off" maxlength="24" placeholder="이름이나 별명을 적어 주세요" enterkeyhint="next"></label>
  <label>나의 질문 <small>선택</small>
  <input name="question" autocomplete="off" maxlength="90" placeholder="${['오늘 나에게 필요한 조언은?','이 일을 계속하면 어떤 변화가 생길까?','우리 두 사람은 어떤 점이 잘 맞을까?','두 가지 중 어떤 선택이 내게 어울릴까?','앞으로 우리의 관계는 어떻게 달라질까?'][i]}"></label>
  ${i===3?'<div class="choices"><label>선택 A<input name="a" maxlength="24" placeholder="첫 번째 선택지"></label><label>선택 B<input name="b" maxlength="24" placeholder="두 번째 선택지"></label></div>':''}
@@ -95,7 +93,7 @@ function setup(i){
  $('form').onsubmit=e=>{
   e.preventDefault();
   const form=new FormData(e.target);
-  const read={i,nickname:form.get('nickname').trim(),question:form.get('question').trim(),a:form.get('a')?.trim(),b:form.get('b')?.trim(),cards:[]};
+  const read={i,question:form.get('question').trim(),a:form.get('a')?.trim(),b:form.get('b')?.trim(),cards:[]};
   deal(read);
  };
 }
@@ -117,7 +115,7 @@ function deal(read){
    <button class="plain" id="again">${icon('shuffle')}다시 섞기</button>
   </div>
   <button class="gold" hidden>${spark}카드 공개하기${spark}</button>
-  ${TarotLog.enabled?'<div class="storageChoice" hidden><p>공개하면 이름·질문·결과·IP가 서버에 7일간 저장돼요.</p><button class="plain" id="localOnly">서버 기록 없이 보기</button></div>':''}
+  ${TarotLog.enabled?'<div class="storageChoice" hidden><p>공개하면 질문·결과·IP가 서버에 7일간 저장돼요.</p><button class="plain" id="localOnly">서버 기록 없이 보기</button></div>':''}
  </section>`;
  window.scrollTo(0,0);
  const ribbon=$('.ribbon'), table=$('.table'), go=$('.gold'), again=$('#again');
